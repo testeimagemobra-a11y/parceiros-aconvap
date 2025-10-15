@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parceiros da Aconvap - Sistema Completo</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #f8f9fa; color: #333; line-height: 1.6; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        
+        /* Cabeçalho */
+        header { background: linear-gradient(135deg, #2c3e50, #3498db); color: white; padding: 1rem 0; box-shadow: 0 2px 15px rgba(0,0,0,0.1); }
+        .header-content { display: flex; justify-content: space-between; align-items: center; }
+        .logo { display: flex; align-items: center; gap: 15px; font-size: 1.8rem; font-weight: 700; }
+        .logo-image { width: 50px; height: 50px; border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: transparent; }
+        .logo-image img { max-width: 100%; max-height: 100%; object-fit: contain; }
+        
+        /* Login */
+        .login-area { display: flex; gap: 10px; }
+        .login-area input { padding: 8px 12px; border: none; border-radius: 4px; }
+        .btn { padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; transition: all 0.3s ease; }
+        .btn-primary { background-color: #3498db; color: white; }
+        .btn-primary:hover { background-color: #2980b9; transform: translateY(-2px); }
+        .btn-secondary { background-color: #6c757d; color: white; }
+        .btn-secondary:hover { background-color: #545b62; }
+        .btn-success { background-color: #28a745; color: white; }
+        .btn-success:hover { background-color: #218838; }
+        .btn-danger { background-color: #dc3545; color: white; }
+        .btn-danger:hover { background-color: #c82333; }
+        .btn-warning { background-color: #ffc107; color: #212529; }
+        .btn-warning:hover { background-color: #e0a800; }
+        .btn-sm { padding: 5px 10px; font-size: 0.85rem; }
+        
+        /* Painel Admin */
+        .admin-panel { background-color: #34495e; color: white; padding: 1.5rem 0; display: none; }
+        .admin-panel.active { display: block; }
+        .admin-tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #4a6278; }
+        .admin-tab { padding: 10px 20px; background: none; border: none; color: #bdc3c7; cursor: pointer; font-weight: 600; border-bottom: 3px solid transparent; }
+        .admin-tab.active { color: white; border-bottom-color: #3498db; }
+        .admin-content { display: none; }
+        .admin-content.active { display: block; }
+        
+        /* Lista de Fornecedores no Admin */
+        .suppliers-list { margin-top: 30px; }
+        .supplier-admin-item { background: rgba(255,255,255,0.1); padding: 20px; margin: 15px 0; border-radius: 8px; border-left: 4px solid #3498db; }
+        .supplier-admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .supplier-admin-name { font-size: 1.3rem; font-weight: 600; }
+        .supplier-admin-actions { display: flex; gap: 8px; }
+        .supplier-admin-info { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 0.9rem; opacity: 0.9; }
+        .supplier-admin-description { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.2); font-size: 0.9rem; }
+        
+        /* Forms */
+        .admin-form { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 30px; }
+        .admin-form input, .admin-form textarea, .admin-form select { padding: 12px; border: none; border-radius: 6px; font-size: 1rem; }
+        .admin-form textarea { grid-column: 1 / -1; min-height: 120px; resize: vertical; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group.full-width { grid-column: 1 / -1; }
+        
+        /* Upload de Logo */
+        .logo-upload { display: flex; align-items: center; gap: 15px; padding: 15px; background: rgba(255,255,255,0.1); border-radius: 8px; }
+        .logo-preview { width: 80px; height: 80px; border: 2px dashed #bdc3c7; border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: transparent; }
+        .logo-preview img { max-width: 100%; max-height: 100%; object-fit: contain; }
+        .logo-preview.empty { background: rgba(255,255,255,0.05); }
+        .upload-btn { background: #3498db; color: white; padding: 8px 15px; border-radius: 4px; cursor: pointer; transition: background 0.3s; }
+        .upload-btn:hover { background: #2980b9; }
+        #logoInput, #portalLogoInput { display: none; }
+        
+        /* Gestão de Segmentos */
+        .segments-management { background: rgba(255,255,255,0.1); padding: 20px; border-radius: 8px; margin-top: 20px; }
+        .segment-item { background: rgba(255,255,255,0.15); padding: 15px; margin: 10px 0; border-radius: 6px; }
+        .segment-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .segment-name { font-size: 1.2rem; font-weight: 600; }
+        .segment-actions { display: flex; gap: 8px; }
+        .subsegments-list { margin-left: 20px; padding-left: 20px; border-left: 2px solid #4a6278; }
+        .subsegment-item { background: rgba(255,255,255,0.1); padding: 10px; margin: 8px 0; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; }
+        
+        /* Filtros */
+        .filters { background: white; padding: 25px; margin: 25px 0; border-radius: 10px; box-shadow: 0 5px 20px rgba(0,0,0,0.08); }
+        .filter-row { display: flex; gap: 15px; flex-wrap: wrap; }
+        .filter-row input, .filter-row select { padding: 12px; border: 1px solid #e1e5e9; border-radius: 6px; flex: 1; min-width: 200px; font-size: 1rem; }
+        
+        /* Cards de Fornecedores - LOGOS COM FUNDO TRANSPARENTE */
+        .suppliers-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 25px; margin: 25px 0; }
+        .supplier-card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.08); transition: all 0.3s ease; }
+        .supplier-card:hover { transform: translateY(-8px); box-shadow: 0 12px 25px rgba(0,0,0,0.15); }
+        .supplier-header { background: linear-gradient(135deg, #3498db, #2c3e50); color: white; padding: 20px; position: relative; }
+        .supplier-logo { position: absolute; top: 15px; right: 15px; width: 70px; height: 70px; border-radius: 10px; background: transparent; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .supplier-logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+        .supplier-name { font-size: 1.3rem; font-weight: 700; margin-bottom: 5px; padding-right: 85px; }
+        .supplier-segment { font-size: 0.95rem; opacity: 0.9; }
+        .supplier-location { font-size: 0.8rem; opacity: 0.8; margin-top: 5px; display: flex; align-items: center; gap: 5px; }
+        .supplier-body { padding: 20px; }
+        .supplier-contact { display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px; }
+        .contact-item { display: flex; align-items: center; gap: 10px; font-size: 0.95rem; }
+        .contact-item i { width: 20px; color: #3498db; }
+        .supplier-description { margin-top: 15px; font-size: 0.9rem; color: #666; line-height: 1.5; max-height: 80px; overflow: hidden; position: relative; }
+        .supplier-description:after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 20px; background: linear-gradient(transparent, white); }
+        .view-details { display: block; text-align: center; padding: 12px; background: #f8f9fa; color: #3498db; text-decoration: none; font-weight: 600; border-top: 1px solid #eee; transition: all 0.3s ease; }
+        .view-details:hover { background: #3498db; color: white; }
+        
+        /* Modal */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000; justify-content: center; align-items: center; }
+        .modal.active { display: flex; }
+        .modal-content { background: white; border-radius: 12px; width: 90%; max-width: 700px; max-height: 85vh; overflow-y: auto; box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+        .modal-header { background: linear-gradient(135deg, #3498db, #2c3e50); color: white; padding: 25px; display: flex; justify-content: space-between; align-items: center; position: relative; }
+        .modal-logo { position: absolute; top: 20px; right: 20px; width: 80px; height: 80px; border-radius: 10px; background: transparent; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .modal-logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+        .modal-title { padding-right: 90px; }
+        .modal-close { background: none; border: none; color: white; font-size: 1.8rem; cursor: pointer; transition: transform 0.3s ease; }
+        .modal-close:hover { transform: scale(1.2); }
+        .modal-body { padding: 25px; }
+        .modal-description { margin-top: 20px; line-height: 1.7; font-size: 1rem; color: #555; }
+        
+        /* Mensagens */
+        .message { padding: 12px 18px; border-radius: 6px; margin: 12px 0; display: none; font-weight: 500; }
+        .message.success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .message.error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        
+        /* Configurações do Portal */
+        .portal-settings { background: rgba(255,255,255,0.1); padding: 20px; border-radius: 8px; margin-top: 20px; }
+        
+        /* Responsivo */
+        @media (max-width: 768px) {
+            .admin-form { grid-template-columns: 1fr; }
+            .header-content { flex-direction: column; gap: 15px; text-align: center; }
+            .login-area { width: 100%; justify-content: center; }
+            .filter-row input, .filter-row select { min-width: 100%; }
+            .suppliers-grid { grid-template-columns: 1fr; }
+            .segment-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+            .segment-actions { width: 100%; justify-content: flex-end; }
+            .supplier-logo { width: 60px; height: 60px; }
+            .supplier-name { padding-right: 70px; font-size: 1.1rem; }
+            .supplier-admin-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+            .supplier-admin-actions { width: 100%; justify-content: flex-end; }
+            .supplier-admin-info { grid-template-columns: 1fr; }
+            .logo-image { width: 40px; height: 40px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-image" id="portalLogoPreview">
+                        <!-- Logo do portal será carregada aqui -->
+                    </div>
+                    <div>Parceiros da Aconvap</div>
+                </div>
+                <div class="login-area">
+                    <input type="password" id="adminPassword" placeholder="🔐 Senha administrativa">
+                    <button class="btn btn-primary" id="loginBtn">Acessar Painel</button>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <div class="admin-panel" id="adminPanel">
+        <div class="container">
+            <div class="admin-tabs">
+                <button class="admin-tab active" data-tab="suppliers">📋 Fornecedores</button>
+                <button class="admin-tab" data-tab="segments">📊 Segmentos</button>
+                <button class="admin-tab" data-tab="manage">🗂️ Gerenciar Cadastros</button>
+                <button class="admin-tab" data-tab="settings">⚙️ Configurações</button>
+            </div>
+            
+            <!-- Aba de Fornecedores -->
+            <div class="admin-content active" id="suppliersTab">
+                <h2>⚙️ Adicionar Fornecedor</h2>
+                <div class="message" id="adminMessage"></div>
+                <form class="admin-form" id="supplierForm">
+                    <div class="form-group">
+                        <label for="supplierName">🏭 Nome da Empresa</label>
+                        <input type="text" id="supplierName" required placeholder="Ex: Tech Solutions Ltda">
+                    </div>
+                    <div class="form-group">
+                        <label for="supplierSegment">📈 Segmento</label>
+                        <select id="supplierSegment" required>
+                            <option value="">Selecione um segmento</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="supplierSubsegment">🎯 Subsegmento</label>
+                        <select id="supplierSubsegment">
+                            <option value="">Selecione um subsegmento (opcional)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="supplierEmail">📧 E-mail</label>
+                        <input type="email" id="supplierEmail" required placeholder="contato@empresa.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="supplierWhatsapp">💬 WhatsApp</label>
+                        <input type="text" id="supplierWhatsapp" required placeholder="(11) 99999-9999">
+                    </div>
+                    <div class="form-group">
+                        <label for="supplierWebsite">🌐 Site</label>
+                        <input type="url" id="supplierWebsite" placeholder="https://www.empresa.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="supplierAddress">📍 Localização</label>
+                        <input type="text" id="supplierAddress" required placeholder="São Paulo, SP">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>🖼️ Logo da Empresa</label>
+                        <div class="logo-upload">
+                            <div class="logo-preview empty" id="logoPreview">
+                                <span style="color: #999; font-size: 0.8rem;">Sem logo</span>
+                            </div>
+                            <div>
+                                <input type="file" id="logoInput" accept="image/*">
+                                <label for="logoInput" class="upload-btn">📁 Escolher Imagem</label>
+                                <div style="font-size: 0.8rem; margin-top: 5px; color: #ccc;">PNG, JPG até 2MB</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="supplierDescription">📝 Descrição dos Serviços</label>
+                        <textarea id="supplierDescription" required placeholder="Descreva os serviços prestados pela empresa..."></textarea>
+                    </div>
+                    <div class="form-group full-width">
+                        <button type="submit" class="btn btn-primary">➕ Adicionar Fornecedor</button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Aba de Segmentos -->
+            <div class="admin-content" id="segmentsTab">
+                <h2>📊 Gerenciar Segmentos</h2>
+                <div class="message" id="segmentMessage"></div>
+                
+                <div class="admin-form">
+                    <div class="form-group">
+                        <label for="newSegmentName">🏷️ Nome do Segmento</label>
+                        <input type="text" id="newSegmentName" placeholder="Ex: Tecnologia">
+                    </div>
+                    <div class="form-group">
+                        <button type="button" class="btn btn-success" id="addSegmentBtn">➕ Adicionar Segmento</button>
+                    </div>
+                </div>
+                
+                <div class="segments-management" id="segmentsList">
+                    <!-- Segmentos serão carregados aqui -->
+                </div>
+            </div>
+
+            <!-- Aba de Gerenciar Cadastros -->
+            <div class="admin-content" id="manageTab">
+                <h2>🗂️ Gerenciar Fornecedores Cadastrados</h2>
+                <div class="message" id="manageMessage"></div>
+                
+                <div class="suppliers-list" id="suppliersAdminList">
+                    <!-- Lista de fornecedores para gerenciamento -->
+                </div>
+            </div>
+
+            <!-- Aba de Configurações -->
+            <div class="admin-content" id="settingsTab">
+                <h2>⚙️ Configurações do Portal</h2>
+                <div class="message" id="settingsMessage"></div>
+                
+                <div class="portal-settings">
+                    <div class="admin-form">
+                        <div class="form-group full-width">
+                            <label>🖼️ Logo do Portal "Parceiros da Aconvap"</label>
+                            <div class="logo-upload">
+                                <div class="logo-preview empty" id="portalLogoPreviewAdmin">
+                                    <span style="color: #999; font-size: 0.8rem;">Sem logo</span>
+                                </div>
+                                <div>
+                                    <input type="file" id="portalLogoInput" accept="image/*">
+                                    <label for="portalLogoInput" class="upload-btn">📁 Escolher Imagem</label>
+                                    <div style="font-size: 0.8rem; margin-top: 5px; color: #ccc;">PNG, JPG até 2MB</div>
+                                    <button type="button" class="btn btn-success" id="savePortalLogoBtn" style="margin-top: 10px;">💾 Salvar Logo do Portal</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="filters">
+            <h3>🔍 Buscar Fornecedores</h3>
+            <div class="filter-row">
+                <input type="text" id="searchName" placeholder="Digite o nome da empresa...">
+                <select id="searchSegment">
+                    <option value="">Todos os segmentos</option>
+                </select>
+                <select id="searchSubsegment">
+                    <option value="">Todos os subsegmentos</option>
+                </select>
+                <select id="searchLocation">
+                    <option value="">Todas as localizações</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="suppliers-grid" id="suppliersGrid">
+            <!-- Fornecedores carregados via JavaScript -->
+        </div>
+    </div>
+    
+    <div class="modal" id="supplierModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <h2 id="modalSupplierName">Nome da Empresa</h2>
+                    <div id="modalSupplierSegment" style="font-size: 1rem; opacity: 0.9; margin-top: 5px;"></div>
+                </div>
+                <div class="modal-logo" id="modalLogo">
+                    <!-- Logo será carregada aqui -->
+                </div>
+                <button class="modal-close" id="modalClose">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="supplier-contact">
+                    <div class="contact-item">
+                        <i>📧</i>
+                        <span id="modalSupplierEmail">email@exemplo.com</span>
+                    </div>
+                    <div class="contact-item">
+                        <i>💬</i>
+                        <span id="modalSupplierWhatsapp">(11) 99999-9999</span>
+                    </div>
+                    <div class="contact-item">
+                        <i>🌐</i>
+                        <span id="modalSupplierWebsite">www.exemplo.com</span>
+                    </div>
+                    <div class="contact-item">
+                        <i>📍</i>
+                        <span id="modalSupplierAddress">Localização da empresa</span>
+                    </div>
+                </div>
+                <div class="modal-description" id="modalSupplierDescription">
+                    Descrição dos serviços prestados pela empresa.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dados iniciais
+        let suppliers = [
+            {
+                id: 1,
+                name: "Tech Solutions Ltda",
+                segment: "Tecnologia",
+                subsegment: "Desenvolvimento de Software",
+                email: "contato@techsolutions.com",
+                whatsapp: "(11) 98765-4321",
+                website: "www.techsolutions.com",
+                address: "São Paulo, SP",
+                logo: null,
+                description: "Oferecemos soluções completas em TI, incluindo desenvolvimento de software, consultoria em tecnologia e suporte técnico especializado para empresas de todos os tamanhos."
+            },
+            {
+                id: 2,
+                name: "Logística Express",
+                segment: "Logística",
+                subsegment: "Transporte Rodoviário",
+                email: "vendas@logisticaexpress.com",
+                whatsapp: "(11) 91234-5678",
+                website: "www.logisticaexpress.com",
+                address: "Rio de Janeiro, RJ",
+                logo: null,
+                description: "Serviços de logística e transporte para todo o Brasil. Entregas rápidas e seguras com rastreamento em tempo real."
+            }
+        ];
+
+        let segments = [
+            {
+                id: 1,
+                name: "Tecnologia",
+                subsegments: ["Desenvolvimento de Software", "Infraestrutura TI", "Segurança da Informação", "Cloud Computing"]
+            },
+            {
+                id: 2,
+                name: "Logística",
+                subsegments: ["Transporte Rodoviário", "Armazenagem", "Distribuição", "Logística Reversa"]
+            },
+            {
+                id: 3,
+                name: "Marketing",
+                subsegments: ["Marketing Digital", "Branding", "Publicidade", "SEO"]
+            }
+        ];
+
+        // Elementos DOM
+        const adminPanel = document.getElementById('adminPanel');
+        const loginBtn = document.getElementById('loginBtn');
+        const adminPassword = document.getElementById('adminPassword');
+        const supplierForm = document.getElementById('supplierForm');
+        const suppliersGrid = document.getElementById('suppliersGrid');
+        const suppliersAdminList = document.getElementById('suppliersAdminList');
+        const searchName = document.getElementById('searchName');
+        const searchSegment = document.getElementById('searchSegment');
+        const searchSubsegment = document.getElementById('searchSubsegment');
+        const searchLocation = document.getElementById('searchLocation');
+        const supplierModal = document.getElementById('supplierModal');
+        const modalClose = document.getElementById('modalClose');
+        const adminMessage = document.getElementById('adminMessage');
+        const segmentMessage = document.getElementById('segmentMessage');
+        const manageMessage = document.getElementById('manageMessage');
+        const settingsMessage = document.getElementById('settingsMessage');
+        const segmentsList = document.getElementById('segmentsList');
+        const addSegmentBtn = document.getElementById('addSegmentBtn');
+        const newSegmentName = document.getElementById('newSegmentName');
+        const supplierSegmentSelect = document.getElementById('supplierSegment');
+        const supplierSubsegmentSelect = document.getElementById('supplierSubsegment');
+        const logoInput = document.getElementById('logoInput');
+        const logoPreview = document.getElementById('logoPreview');
+        const portalLogoInput = document.getElementById('portalLogoInput');
+        const portalLogoPreviewAdmin = document.getElementById('portalLogoPreviewAdmin');
+        const savePortalLogoBtn = document.getElementById('savePortalLogoBtn');
+        const portalLogoPreview = document.getElementById('portalLogoPreview');
+
+        // Variáveis
+        let currentLogo = null;
+        let currentPortalLogo = null;
+        const ADMIN_PASSWORD = "admin123";
+
+        // Sistema de abas
+        document.querySelectorAll('.admin-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.admin-content').forEach(c => c.classList.remove('active'));
+                
+                this.classList.add('active');
+                document.getElementById(this.dataset.tab + 'Tab').classList.add('active');
+                
+                // Se for a aba de gerenciamento, atualiza a lista
+                if (this.dataset.tab === 'manage') {
+                    renderSuppliersAdminList();
+                }
+            });
+        });
+
+        // Upload de Logo do Fornecedor
+        logoInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                if (file.size > 2 * 1024 * 1024) {
+                    showMessage(adminMessage, '❌ A imagem deve ter no máximo 2MB', 'error');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    currentLogo = e.target.result;
+                    logoPreview.innerHTML = `<img src="${currentLogo}" alt="Preview">`;
+                    logoPreview.classList.remove('empty');
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Upload de Logo do Portal
+        portalLogoInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                if (file.size > 2 * 1024 * 1024) {
+                    showMessage(settingsMessage, '❌ A imagem deve ter no máximo 2MB', 'error');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    currentPortalLogo = e.target.result;
+                    portalLogoPreviewAdmin.innerHTML = `<img src="${currentPortalLogo}" alt="Preview">`;
+                    portalLogoPreviewAdmin.classList.remove('empty');
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Salvar Logo do Portal
+        savePortalLogoBtn.addEventListener('click', function() {
+            if (currentPortalLogo) {
+                portalLogoPreview.innerHTML = `<img src="${currentPortalLogo}" alt="Parceiros da Aconvap">`;
+                localStorage.setItem('portalLogo', currentPortalLogo);
+                showMessage(settingsMessage, '✅ Logo do portal salva com sucesso!', 'success');
+            } else {
+                showMessage(settingsMessage, '❌ Selecione uma imagem primeiro', 'error');
+            }
+        });
+
+        // Carregar Logo do Portal do localStorage
+        function loadPortalLogo() {
+            const savedLogo = localStorage.getItem('portalLogo');
+            if (savedLogo) {
+                portalLogoPreview.innerHTML = `<img src="${savedLogo}" alt="Parceiros da Aconvap">`;
+                currentPortalLogo = savedLogo;
+                portalLogoPreviewAdmin.innerHTML = `<img src="${savedLogo}" alt="Preview">`;
+                portalLogoPreviewAdmin.classList.remove('empty');
+            }
+        }
+
+        // Função para exibir mensagens
+        function showMessage(element, message, type) {
+            element.textContent = message;
+            element.className = `message ${type}`;
+            element.style.display = 'block';
+            
+            setTimeout(() => {
+                element.style.display = 'none';
+            }, 5000);
+        }
+
+        // Login do administrador
+        loginBtn.addEventListener('click', function() {
+            const password = adminPassword.value;
+            
+            if (password === ADMIN_PASSWORD) {
+                adminPanel.classList.add('active');
+                adminPassword.value = '';
+                showMessage(adminMessage, '✅ Acesso administrativo concedido!', 'success');
+                renderSegmentsManagement();
+                updateSegmentSelects();
+            } else {
+                showMessage(adminMessage, '❌ Senha incorreta. Tente novamente.', 'error');
+            }
+        });
+
+        // Também permitir login com Enter
+        adminPassword.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                loginBtn.click();
+            }
+        });
+
+        // Atualizar select de subsegmentos quando segmento muda
+        supplierSegmentSelect.addEventListener('change', updateSubsegmentSelect);
+
+        function updateSubsegmentSelect() {
+            const segmentId = supplierSegmentSelect.value;
+            supplierSubsegmentSelect.innerHTML = '<option value="">Selecione um subsegmento (opcional)</option>';
+            
+            if (segmentId) {
+                const segment = segments.find(s => s.id == segmentId);
+                if (segment && segment.subsegments) {
+                    segment.subsegments.forEach(subsegment => {
+                        const option = document.createElement('option');
+                        option.value = subsegment;
+                        option.textContent = subsegment;
+                        supplierSubsegmentSelect.appendChild(option);
+                    });
+                }
+            }
+        }
+
+        // Adicionar fornecedor
+        supplierForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const newSupplier = {
+                id: suppliers.length + 1,
+                name: document.getElementById('supplierName').value,
+                segment: supplierSegmentSelect.options[supplierSegmentSelect.selectedIndex].text,
+                subsegment: supplierSubsegmentSelect.value || '',
+                email: document.getElementById('supplierEmail').value,
+                whatsapp: document.getElementById('supplierWhatsapp').value,
+                website: document.getElementById('supplierWebsite').value,
+                address: document.getElementById('supplierAddress').value,
+                logo: currentLogo,
+                description: document.getElementById('supplierDescription').value
+            };
+            
+            suppliers.push(newSupplier);
+            renderSuppliers();
+            updateLocationFilter();
+            supplierForm.reset();
+            currentLogo = null;
+            logoPreview.innerHTML = '<span style="color: #999; font-size: 0.8rem;">Sem logo</span>';
+            logoPreview.classList.add('empty');
+            showMessage(adminMessage, '✅ Fornecedor adicionado com sucesso!', 'success');
+        });
+
+        // Adicionar segmento
+        addSegmentBtn.addEventListener('click', function() {
+            const segmentName = newSegmentName.value.trim();
+            if (!segmentName) {
+                showMessage(segmentMessage, '❌ Digite um nome para o segmento.', 'error');
+                return;
+            }
+            
+            const newSegment = {
+                id: segments.length + 1,
+                name: segmentName,
+                subsegments: []
+            };
+            
+            segments.push(newSegment);
+            renderSegmentsManagement();
+            updateSegmentSelects();
+            newSegmentName.value = '';
+            showMessage(segmentMessage, '✅ Segmento adicionado com sucesso!', 'success');
+        });
+
+        // **FUNÇÃO PARA REMOVER FORNECEDOR**
+        window.deleteSupplier = function(supplierId) {
+            if (confirm('Tem certeza que deseja excluir este fornecedor? Esta ação não pode ser desfeita.')) {
+                suppliers = suppliers.filter(s => s.id !== supplierId);
+                renderSuppliers();
+                renderSuppliersAdminList();
+                updateLocationFilter();
+                showMessage(manageMessage, '✅ Fornecedor excluído com sucesso!', 'success');
+            }
+        }
+
+        // **FUNÇÃO PARA EDITAR FORNECEDOR**
+        window.editSupplier = function(supplierId) {
+            const supplier = suppliers.find(s => s.id === supplierId);
+            if (supplier) {
+                // Preenche o formulário com os dados do fornecedor
+                document.getElementById('supplierName').value = supplier.name;
+                document.getElementById('supplierEmail').value = supplier.email;
+                document.getElementById('supplierWhatsapp').value = supplier.whatsapp;
+                document.getElementById('supplierWebsite').value = supplier.website || '';
+                document.getElementById('supplierAddress').value = supplier.address;
+                document.getElementById('supplierDescription').value = supplier.description;
+                
+                // Configura a logo
+                if (supplier.logo) {
+                    currentLogo = supplier.logo;
+                    logoPreview.innerHTML = `<img src="${supplier.logo}" alt="Preview">`;
+                    logoPreview.classList.remove('empty');
+                }
+                
+                // Remove o fornecedor antigo
+                suppliers = suppliers.filter(s => s.id !== supplierId);
+                
+                // Muda para a aba de adicionar fornecedor
+                document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.admin-content').forEach(c => c.classList.remove('active'));
+                document.querySelector('[data-tab="suppliers"]').classList.add('active');
+                document.getElementById('suppliersTab').classList.add('active');
+                
+                showMessage(adminMessage, '✏️ Edite os dados do fornecedor e clique em "Adicionar Fornecedor" para salvar as alterações.', 'success');
+            }
+        }
+
+        // Renderizar lista de fornecedores no painel admin
+        function renderSuppliersAdminList() {
+            suppliersAdminList.innerHTML = '';
+            
+            if (suppliers.length === 0) {
+                suppliersAdminList.innerHTML = `
+                    <div style="text-align: center; padding: 40px; background: rgba(255,255,255,0.1); border-radius: 8px;">
+                        <h3 style="margin-bottom: 15px; opacity: 0.8;">📭 Nenhum fornecedor cadastrado</h3>
+                        <p style="opacity: 0.6;">Adicione fornecedores na aba "Fornecedores"</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            suppliers.forEach(supplier => {
+                const supplierItem = document.createElement('div');
+                supplierItem.className = 'supplier-admin-item';
+                supplierItem.innerHTML = `
+                    <div class="supplier-admin-header">
+                        <div class="supplier-admin-name">${supplier.name}</div>
+                        <div class="supplier-admin-actions">
+                            <button class="btn btn-sm btn-warning" onclick="editSupplier(${supplier.id})">✏️ Editar</button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteSupplier(${supplier.id})">🗑️ Excluir</button>
+                        </div>
+                    </div>
+                    <div class="supplier-admin-info">
+                        <div><strong>📧 E-mail:</strong> ${supplier.email}</div>
+                        <div><strong>💬 WhatsApp:</strong> ${supplier.whatsapp}</div>
+                        <div><strong>📊 Segmento:</strong> ${supplier.segment}${supplier.subsegment ? ' / ' + supplier.subsegment : ''}</div>
+                        <div><strong>📍 Localização:</strong> ${supplier.address}</div>
+                    </div>
+                    <div class="supplier-admin-description">
+                        <strong>📝 Descrição:</strong> ${supplier.description}
+                    </div>
+                `;
+                suppliersAdminList.appendChild(supplierItem);
+            });
+        }
+
+        // Funções de gerenciamento de segmentos
+        window.addSubsegment = function(segmentId) {
+            const subsegmentName = prompt('Digite o nome do subsegmento:');
+            if (subsegmentName && subsegmentName.trim()) {
+                const segment = segments.find(s => s.id == segmentId);
+                if (segment) {
+                    if (!segment.subsegments) segment.subsegments = [];
+                    segment.subsegments.push(subsegmentName.trim());
+                    renderSegmentsManagement();
+                    updateSegmentSelects();
+                    showMessage(segmentMessage, '✅ Subsegmento adicionado com sucesso!', 'success');
+                }
+            }
+        }
+
+        window.editSegment = function(segmentId) {
+            const segment = segments.find(s => s.id == segmentId);
+            const newName = prompt('Editar nome do segmento:', segment.name);
+            if (newName && newName.trim()) {
+                segment.name = newName.trim();
+                renderSegmentsManagement();
+                updateSegmentSelects();
+                showMessage(segmentMessage, '✅ Segmento atualizado com sucesso!', 'success');
+            }
+        }
+
+        window.editSubsegment = function(segmentId, oldSubsegment) {
+            const segment = segments.find(s => s.id == segmentId);
+            const newName = prompt('Editar nome do subsegmento:', oldSubsegment);
+            if (newName && newName.trim()) {
+                const index = segment.subsegments.indexOf(oldSubsegment);
+                if (index !== -1) {
+                    segment.subsegments[index] = newName.trim();
+                    renderSegmentsManagement();
+                    updateSegmentSelects();
+                    showMessage(segmentMessage, '✅ Subsegmento atualizado com sucesso!', 'success');
+                }
+            }
+        }
+
+        window.deleteSegment = function(segmentId) {
+            if (confirm('Tem certeza que deseja excluir este segmento? Isso também removerá todos os subsegmentos.')) {
+                segments = segments.filter(s => s.id != segmentId);
+                renderSegmentsManagement();
+                updateSegmentSelects();
+                showMessage(segmentMessage, '✅ Segmento excluído com sucesso!', 'success');
+            }
+        }
+
+        window.deleteSubsegment = function(segmentId, subsegment) {
+            if (confirm('Tem certeza que deseja excluir este subsegmento?')) {
+                const segment = segments.find(s => s.id == segmentId);
+                segment.subsegments = segment.subsegments.filter(s => s !== subsegment);
+                renderSegmentsManagement();
+                updateSegmentSelects();
+                showMessage(segmentMessage, '✅ Subsegmento excluído com sucesso!', 'success');
+            }
+        }
+
+        // Renderizar gestão de segmentos
+        function renderSegmentsManagement() {
+            segmentsList.innerHTML = '';
+            
+            if (segments.length === 0) {
+                segmentsList.innerHTML = '<p style="text-align: center; padding: 20px; opacity: 0.7;">Nenhum segmento cadastrado</p>';
+                return;
+            }
+            
+            segments.forEach(segment => {
+                const segmentItem = document.createElement('div');
+                segmentItem.className = 'segment-item';
+                segmentItem.innerHTML = `
+                    <div class="segment-header">
+                        <div class="segment-name">${segment.name}</div>
+                        <div class="segment-actions">
+                            <button class="btn btn-sm btn-success" onclick="addSubsegment(${segment.id})">+ Subsegmento</button>
+                            <button class="btn btn-sm btn-secondary" onclick="editSegment(${segment.id})">✏️ Editar</button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteSegment(${segment.id})">🗑️ Excluir</button>
+                        </div>
+                    </div>
+                    <div class="subsegments-list" id="subsegments-${segment.id}">
+                        ${segment.subsegments && segment.subsegments.length > 0 
+                            ? segment.subsegments.map(subsegment => `
+                                <div class="subsegment-item">
+                                    <span>${subsegment}</span>
+                                    <div>
+                                        <button class="btn btn-sm btn-secondary" onclick="editSubsegment(${segment.id}, '${subsegment}')">✏️</button>
+                                        <button class="btn btn-sm btn-danger" onclick="deleteSubsegment(${segment.id}, '${subsegment}')">🗑️</button>
+                                    </div>
+                                </div>
+                            `).join('')
+                            : '<p style="opacity: 0.7; padding: 10px;">Nenhum subsegmento cadastrado</p>'
+                        }
+                    </div>
+                `;
+                segmentsList.appendChild(segmentItem);
+            });
+        }
+
+        // Atualizar selects de segmentos
+        function updateSegmentSelects() {
+            supplierSegmentSelect.innerHTML = '<option value="">Selecione um segmento</option>';
+            segments.forEach(segment => {
+                const option = document.createElement('option');
+                option.value = segment.id;
+                option.textContent = segment.name;
+                supplierSegmentSelect.appendChild(option);
+            });
+
+            searchSegment.innerHTML = '<option value="">Todos os segmentos</option>';
+            segments.forEach(segment => {
+                const option = document.createElement('option');
+                option.value = segment.name;
+                option.textContent = segment.name;
+                searchSegment.appendChild(option);
+            });
+
+            updateSubsegmentSelect();
+        }
+
+        // Atualizar filtro de localização
+        function updateLocationFilter() {
+            const locations = [...new Set(suppliers.map(s => s.address))].sort();
+            searchLocation.innerHTML = '<option value="">Todas as localizações</option>';
+            locations.forEach(location => {
+                const option = document.createElement('option');
+                option.value = location;
+                option.textContent = location;
+                searchLocation.appendChild(option);
+            });
+        }
+
+        // Renderizar fornecedores
+        function renderSuppliers() {
+            const nameFilter = searchName.value.toLowerCase();
+            const segmentFilter = searchSegment.value;
+            const subsegmentFilter = searchSubsegment.value;
+            const locationFilter = searchLocation.value;
+            
+            const filteredSuppliers = suppliers.filter(supplier => {
+                const nameMatch = supplier.name.toLowerCase().includes(nameFilter);
+                const segmentMatch = !segmentFilter || supplier.segment === segmentFilter;
+                const subsegmentMatch = !subsegmentFilter || supplier.subsegment === subsegmentFilter;
+                const locationMatch = !locationFilter || supplier.address === locationFilter;
+                return nameMatch && segmentMatch && subsegmentMatch && locationMatch;
+            });
+            
+            suppliersGrid.innerHTML = '';
+            
+            if (filteredSuppliers.length === 0) {
+                suppliersGrid.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 40px; background: white; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.08);">
+                        <h3 style="color: #666; margin-bottom: 15px;">🔍 Nenhum fornecedor encontrado</h3>
+                        <p style="color: #888;">Tente ajustar os filtros de busca</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            filteredSuppliers.forEach(supplier => {
+                const supplierCard = document.createElement('div');
+                supplierCard.className = 'supplier-card';
+                supplierCard.innerHTML = `
+                    <div class="supplier-header">
+                        ${supplier.logo ? `
+                            <div class="supplier-logo">
+                                <img src="${supplier.logo}" alt="${supplier.name}">
+                            </div>
+                        ` : ''}
+                        <div class="supplier-name">${supplier.name}</div>
+                        <div class="supplier-segment">${supplier.segment}${supplier.subsegment ? ' • ' + supplier.subsegment : ''}</div>
+                        <div class="supplier-location">
+                            <span>📍</span>
+                            <span>${supplier.address}</span>
+                        </div>
+                    </div>
+                    <div class="supplier-body">
+                        <div class="supplier-contact">
+                            <div class="contact-item">
+                                <i>📧</i>
+                                <span>${supplier.email}</span>
+                            </div>
+                            <div class="contact-item">
+                                <i>💬</i>
+                                <span>${supplier.whatsapp}</span>
+                            </div>
+                        </div>
+                        <div class="supplier-description">
+                            ${supplier.description}
+                        </div>
+                    </div>
+                    <a href="#" class="view-details" data-id="${supplier.id}">📋 Ver detalhes completos</a>
+                `;
+                
+                suppliersGrid.appendChild(supplierCard);
+            });
+            
+            // Adicionar eventos aos botões de detalhes
+            document.querySelectorAll('.view-details').forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const supplierId = parseInt(this.getAttribute('data-id'));
+                    const supplier = suppliers.find(s => s.id === supplierId);
+                    
+                    if (supplier) {
+                        document.getElementById('modalSupplierName').textContent = supplier.name;
+                        document.getElementById('modalSupplierEmail').textContent = supplier.email;
+                        document.getElementById('modalSupplierWhatsapp').textContent = supplier.whatsapp;
+                        document.getElementById('modalSupplierWebsite').textContent = supplier.website || 'Não informado';
+                        document.getElementById('modalSupplierAddress').textContent = supplier.address;
+                        document.getElementById('modalSupplierSegment').textContent = 
+                            `${supplier.segment}${supplier.subsegment ? ' / ' + supplier.subsegment : ''}`;
+                        document.getElementById('modalSupplierDescription').textContent = supplier.description;
+                        
+                        // Configurar logo no modal
+                        const modalLogo = document.getElementById('modalLogo');
+                        modalLogo.innerHTML = '';
+                        if (supplier.logo) {
+                            modalLogo.innerHTML = `<img src="${supplier.logo}" alt="${supplier.name}">`;
+                        }
+                        
+                        supplierModal.classList.add('active');
+                    }
+                });
+            });
+        }
+
+        // Atualizar select de subsegmentos nos filtros
+        searchSegment.addEventListener('change', () => {
+            const segmentName = searchSegment.value;
+            searchSubsegment.innerHTML = '<option value="">Todos os subsegmentos</option>';
+            
+            if (segmentName) {
+                const segment = segments.find(s => s.name === segmentName);
+                if (segment && segment.subsegments) {
+                    segment.subsegments.forEach(subsegment => {
+                        const option = document.createElement('option');
+                        option.value = subsegment;
+                        option.textContent = subsegment;
+                        searchSubsegment.appendChild(option);
+                    });
+                }
+            }
+        });
+
+        // Fechar modal
+        modalClose.addEventListener('click', () => {
+            supplierModal.classList.remove('active');
+        });
+
+        // Fechar modal ao clicar fora
+        supplierModal.addEventListener('click', (e) => {
+            if (e.target === supplierModal) {
+                supplierModal.classList.remove('active');
+            }
+        });
+
+        // Filtrar fornecedores
+        searchName.addEventListener('input', renderSuppliers);
+        searchSegment.addEventListener('change', renderSuppliers);
+        searchSubsegment.addEventListener('change', renderSuppliers);
+        searchLocation.addEventListener('change', renderSuppliers);
+
+        // Inicializar
+        updateSegmentSelects();
+        updateLocationFilter();
+        renderSuppliers();
+        loadPortalLogo(); // Carrega a logo do portal ao iniciar
+    </script>
+</body>
+</html>
